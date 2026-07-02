@@ -1,0 +1,45 @@
+name: Deploy to Production
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Deploy to Server via SSH
+        uses: appleboy/ssh-action@v1.0.0
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_KEY }}
+          port: ${{ secrets.SSH_PORT || '22' }}
+          script: |
+            echo "=== 开始部署提琴网站 ==="
+
+            # 进入项目目录
+            if [ ! -d /opt/violin-shop ]; then
+              git clone https://github.com/${{ github.repository }}.git /opt/violin-shop
+            fi
+            cd /opt/violin-shop
+
+            # 拉取最新代码
+            git pull origin main
+
+            # 拉取最新后端镜像
+            docker pull ghcr.io/${{ github.repository }}/backend:latest
+
+            # 用生产配置启动
+            docker-compose -f docker-compose.prod.yml down
+            docker-compose -f docker-compose.prod.yml up -d
+
+            # 清理
+            docker system prune -f
+
+            echo "=== 部署完成 ==="
+            docker-compose -f docker-compose.prod.yml ps

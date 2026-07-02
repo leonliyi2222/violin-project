@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>后台管理 - 小提琴商城</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: #f5f5f5;
+        }
+        
+        .admin-container {
+            display: flex;
+            min-height: 100vh;
+        }
+        
+        .sidebar {
+            width: 250px;
+            background: #2c3e50;
+            color: white;
+            padding: 2rem 0;
+        }
+        
+        .sidebar-title {
+            padding: 0 1.5rem 2rem;
+            font-size: 1.5rem;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .sidebar-menu {
+            list-style: none;
+            padding: 1rem 0;
+        }
+        
+        .sidebar-menu li {
+            padding: 1rem 1.5rem;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .sidebar-menu li:hover {
+            background: rgba(255,255,255,0.1);
+        }
+        
+        .sidebar-menu li.active {
+            background: #3498db;
+        }
+        
+        .main-content {
+            flex: 1;
+            padding: 2rem;
+        }
+        
+        .header {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .header h1 {
+            color: #2c3e50;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+        
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #ecf0f1;
+        }
+        
+        .card-header h2 {
+            color: #2c3e50;
+        }
+        
+        button {
+            padding: 0.6rem 1.2rem;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: #3498db;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #2980b9;
+        }
+        
+        .btn-success {
+            background: #27ae60;
+            color: white;
+        }
+        
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+        }
+        
+        .btn-warning {
+            background: #f39c12;
+            color: white;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th, td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #ecf0f1;
+        }
+        
+        th {
+            background: #f8f9fa;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        input, textarea, select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+        
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+        
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        
+        .modal {
+            background: white;
+            border-radius: 10px;
+            padding: 2rem;
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .modal h2 {
+            margin-bottom: 1.5rem;
+            color: #2c3e50;
+        }
+        
+        .modal-close {
+            float: right;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #7f8c8d;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .status-badge {
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
+        
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .status-paid {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+        
+        .status-shipped {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .status-completed {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #3498db;
+        }
+        
+        .stat-label {
+            color: #7f8c8d;
+            margin-top: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+    
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+        
+        const API_URL = 'http://localhost:5000/api';
+        
+        function AdminPanel() {
+            const [currentView, setCurrentView] = useState('dashboard');
+            const [products, setProducts] = useState([]);
+            const [orders, setOrders] = useState([]);
+            const [contacts, setContacts] = useState([]);
+            const [showModal, setShowModal] = useState(false);
+            const [editingProduct, setEditingProduct] = useState(null);
+            const [stats, setStats] = useState({
+                totalProducts: 0,
+                totalOrders: 0,
+                pendingOrders: 0,
+                totalRevenue: 0
+            });
+            
+            useEffect(() => {
+                fetchData();
+            }, []);
+            
+            const fetchData = async () => {
+                try {
+                    const [productsRes, ordersRes, contactsRes] = await Promise.all([
+                        fetch(`${API_URL}/products`),
+                        fetch(`${API_URL}/orders`),
+                        fetch(`${API_URL}/contacts`)
+                    ]);
+                    
+                    const productsData = await productsRes.json();
+                    const ordersData = await ordersRes.json();
+                    const contactsData = await contactsRes.json();
+                    
+                    setProducts(productsData);
+                    setOrders(ordersData);
+                    setContacts(contactsData);
+                    
+                    // Calculate stats
+                    const totalRevenue = ordersData
+                        .filter(o => o.status !== 'pending')
+                        .reduce((sum, o) => sum + o.total_amount, 0);
+                    
+                    setStats({
+                        totalProducts: productsData.length,
+                        totalOrders: ordersData.length,
+                        pendingOrders: ordersData.filter(o => o.status === 'pending').length,
+                        totalRevenue: totalRevenue
+                    });
+                } catch (error) {
+                    console.error('获取数据失败:', error);
+                }
+            };
+            
+            const handleProductSubmit = async (e) => {
+                e.preventDefault();
+                const formData = new FormData(e.target);
+                
+                const productData = {
+                    name: formData.get('name'),
+                    category: formData.get('category'),
+                    price: parseFloat(formData.get('price')),
+                    description: formData.get('description'),
+                    image_url: formData.get('image_url'),
+                    video_url: formData.get('video_url'),
+                    stock: parseInt(formData.get('stock'))
+                };
+                
+                try {
+                    if (editingProduct) {
+                        await fetch(`${API_URL}/products/${editingProduct.id}`, {
+                            method: 'PUT',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(productData)
+                        });
+                        alert('产品更新成功');
+                    } else {
+                        await fetch(`${API_URL}/products`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(productData)
+                        });
+                        alert('产品创建成功');
+                    }
+                    
+                    setShowModal(false);
+                    setEditingProduct(null);
+                    fetchData();
+                } catch (error) {
+                    alert('操作失败');
+                    console.error(error);
+                }
+            };
+            
+            const deleteProduct = async (id) => {
+                if (!confirm('确定要删除这个产品吗？')) return;
+                
+                try {
+                    await fetch(`${API_URL}/products/${id}`, { method: 'DELETE' });
+                    alert('产品删除成功');
+                    fetchData();
+                } catch (error) {
+                    alert('删除失败');
+                }
+            };
+            
+            const updateOrderStatus = async (id, status) => {
+                try {
+                    await fetch(`${API_URL}/orders/${id}/status`, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ status })
+                    });
+                    alert('订单状态更新成功');
+                    fetchData();
+                } catch (error) {
+                    alert('更新失败');
+                }
+            };
+            
+            const markReplied = async (id) => {
+                try {
+                    await fetch(`${API_URL}/contacts/${id}/reply`, {
+                        method: 'PUT'
+                    });
+                    alert('标记为已回复');
+                    fetchData();
+                } catch (error) {
+                    alert('操作失败');
+                }
+            };
+            
+            return (
+                <div className="admin-container">
+                    <div className="sidebar">
+                        <div className="sidebar-title">🎻 后台管理</div>
+                        <ul className="sidebar-menu">
+                            <li
+                                className={currentView === 'dashboard' ? 'active' : ''}
+                                onClick={() => setCurrentView('dashboard')}
+                            >
+                                📊 数据概览
+                            </li>
+                            <li
+                                className={currentView === 'products' ? 'active' : ''}
+                                onClick={() => setCurrentView('products')}
+                            >
+                                🎻 产品管理
+                            </li>
+                            <li
+                                className={currentView === 'orders' ? 'active' : ''}
+                                onClick={() => setCurrentView('orders')}
+                            >
+                                📦 订单管理
+                            </li>
+                            <li
+                                className={currentView === 'contacts' ? 'active' : ''}
+                                onClick={() => setCurrentView('contacts')}
+                            >
+                                📧 客户留言
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <div className="main-content">
+                        <div className="header">
+                            <h1>
+                                {currentView === 'dashboard' && '数据概览'}
+                                {currentView === 'products' && '产品管理'}
+                                {currentView === 'orders' && '订单管理'}
+                                {currentView === 'contacts' && '客户留言'}
+                            </h1>
+                        </div>
+                        
+                        {currentView === 'dashboard' && (
+                            <>
+                                <div className="stats-grid">
+                                    <div className="stat-card">
+                                        <div className="stat-value">{stats.totalProducts}</div>
+                                        <div className="stat-label">产品总数</div>
+                                    </div>
+                                    <div className="stat-card">
+                                        <div className="stat-value">{stats.totalOrders}</div>
+                                        <div className="stat-label">订单总数</div>
+                                    </div>
+                                    <div className="stat-card">
+                                        <div className="stat-value">{stats.pendingOrders}</div>
+                                        <div className="stat-label">待处理订单</div>
+                                    </div>
+                                    <div className="stat-card">
+                                        <div className="stat-value">¥{stats.totalRevenue.toLocaleString()}</div>
+                                        <div className="stat-label">总营收</div>
+                                    </div>
+                                </div>
+                                
+                                <div className="card">
+                                    <h2>最近订单</h2>
+                                    <table>
+                                        <thead>
+                                            <tr>
+                                                <th>订单号</th>
+                                                <th>客户</th>
+                                                <th>金额</th>
+                                                <th>状态</th>
+                                                <th>时间</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {orders.slice(0, 5).map(order => (
+                                                <tr key={order.id}>
+                                                    <td>#{order.id}</td>
+                                                    <td>{order.customer_name}</td>
+                                                    <td>¥{order.total_amount.toLocaleString()}</td>
+                                                    <td>
+                                                        <span className={`status-badge status-${order.status}`}>
+                                                            {order.status}
+                                                        </span>
+                                                    </td>
+                                                    <td>{new Date(order.created_at).toLocaleString('zh-CN')}</td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </>
+                        )}
+                        
+                        {currentView === 'products' && (
+                            <div className="card">
+                                <div className="card-header">
+                                    <h2>产品列表</h2>
+                                    <button
+                                        className="btn-primary"
+                                        onClick={() => {
+                                            setEditingProduct(null);
+                                            setShowModal(true);
+                                        }}
+                                    >
+                                        + 添加产品
+                                    </button>
+                                </div>
+                                
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>名称</th>
+                                            <th>分类</th>
+                                            <th>价格</th>
+                                            <th>库存</th>
+                                            <th>操作</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {products.map(product => (
+                                            <tr key={product.id}>
+                                                <td>{product.id}</td>
+                                                <td>{product.name}</td>
+                                                <td>{product.category}</td>
+                                                <td>¥{product.price.toLocaleString()}</td>
+                                                <td>{product.stock}</td>
+                                                <td>
+                                                    <div className="action-buttons">
+                                                        <button
+                                                            className="btn-primary"
+                                                            onClick={() => {
+                                                                setEditingProduct(product);
+                                                                setShowModal(true);
+                                                            }}
+                                                        >
+                                                            编辑
+                                                        </button>
+                                                        <button
+                                                            className="btn-danger"
+                                                            onClick={() => deleteProduct(product.id)}
+                                                        >
+                                                            删除
+                                                        </button>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+                        )}
+                        
+                        {currentView === 'orders' && (
+                            <div className="card">
+                                <div className="card-header">
+                                    <h2>订单列表</h2>
+                                </div>
+                                
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>订单号</th>
+                                            <th>客户信息</th>
+                                            <th>金额</th>
+                                            <th>支付方式</th>
+                                            <th>状态</th>
+                                            <th>时间</th>
+                                            <th>操作</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {orders.map(order => (
+                                            <tr key={order.id}>
+                                                <td>#{order.id}</td>
+                                                <td>
+                                                    <div>{order.customer_name}</div>
+                                                    <div style={{fontSize: '0.85rem', color: '#7f8c8d'}}>
+                                                        {order.customer_email}
+                                                    </div>
+                                                </td>
+                                                <td>¥{order.total_amount.toLocaleString()}</td>
+                                                <td>{order.payment_method || '未设置'}</td>
+                                                <td>
+                                                    <span className={`status-badge status-${order.status}`}>
+                                                        {order.status}
+                                                    </span>
+                                                </td>
+                                                <td>{new Date(order.created_at).toLocaleString('zh-CN')}</td>
+                                                <td>
+                                                    <select
+                                                        value={order.status}
+                                                        onChange={(e) => updateOrderStatus(order.id, e.target.value)}
+                                                    >
+                                                        <option value="pending">待付款</option>
+                                                        <option value="paid">已付款</option>
+                                                        <option value="shipped">已发货</option>
+                                                        <option value="completed">已完成</option>
+                                                    </select>
+                                                </td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+                        )}
+                        
+                        {currentView === 'contacts' && (
+                            <div className="card">
+                                <div className="card-header">
+                                    <h2>客户留言</h2>
+                                </div>
+                                
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>姓名</th>
+                                            <th>联系方式</th>
+                                            <th>留言</th>
+                                            <th>时间</th>
+                                            <th>状态</th>
+                                            <th>操作</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {contacts.map(contact => (
+                                            <tr key={contact.id}>
+                                                <td>{contact.name}</td>
+                                                <td>
+                                                    <div>{contact.email}</div>
+                                                    {contact.phone && (
+                                                        <div style={{fontSize: '0.85rem', color: '#7f8c8d'}}>
+                                                            {contact.phone}
+                                                        </div>
+                                                    )}
+                                                </td>
+                                                <td>{contact.message}</td>
+                                                <td>{new Date(contact.created_at).toLocaleString('zh-CN')}</td>
+                                                <td>
+                                                    {contact.replied ? (
+                                                        <span className="status-badge status-completed">已回复</span>
+                                                    ) : (
+                                                        <span className="status-badge status-pending">待回复</span>
+                                                    )}
+                                                </td>
+                                                <td>
+                                                    {!contact.replied && (
+                                                        <button
+                                                            className="btn-success"
+                                                            onClick={() => markReplied(contact.id)}
+                                                        >
+                                                            标记已回复
+                                                        </button>
+                                                    )}
+                                                </td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+                        )}
+                    </div>
+                    
+                    {showModal && (
+                        <div className="modal-overlay" onClick={() => setShowModal(false)}>
+                            <div className="modal" onClick={e => e.stopPropagation()}>
+                                <span className="modal-close" onClick={() => setShowModal(false)}>✕</span>
+                                <h2>{editingProduct ? '编辑产品' : '添加产品'}</h2>
+                                
+                                <form onSubmit={handleProductSubmit}>
+                                    <div className="form-group">
+                                        <label>产品名称 *</label>
+                                        <input
+                                            type="text"
+                                            name="name"
+                                            defaultValue={editingProduct?.name}
+                                            required
+                                        />
+                                    </div>
+                                    
+                                    <div className="form-group">
+                                        <label>分类 *</label>
+                                        <select
+                                            name="category"
+                                            defaultValue={editingProduct?.category}
+                                            required
+                                        >
+                                            <option value="欧洲小提琴">欧洲小提琴</option>
+                                            <option value="国内名师">国内名师</option>
+                                            <option value="配件">配件</option>
+                                            <option value="工具">工具</option>
+                                        </select>
+                                    </div>
+                                    
+                                    <div className="form-group">
+                                        <label>价格 *</label>
+                                        <input
+                                            type="number"
+                                            name="price"
+                                            step="0.01"
+                                            defaultValue={editingProduct?.price}
+                                            required
+                                        />
+                                    </div>
+                                    
+                                    <div className="form-group">
+                                        <label>库存 *</label>
+                                        <input
+                                            type="number"
+                                            name="stock"
+                                            defaultValue={editingProduct?.stock || 0}
+                                            required
+                                        />
+                                    </div>
+                                    
+                                    <div className="form-group">
+                                        <label>描述</label>
+                                        <textarea
+                                            name="description"
+                                            defaultValue={editingProduct?.description}
+                                        ></textarea>
+                                    </div>
+                                    
+                                    <div className="form-group">
+                                        <label>图片URL</label>
+                                        <input
+                                            type="text"
+                                            name="image_url"
+                                            defaultValue={editingProduct?.image_url}
+                                        />
+                                    </div>
+                                    
+                                    <div className="form-group">
+                                        <label>视频URL</label>
+                                        <input
+                                            type="text"
+                                            name="video_url"
+                                            defaultValue={editingProduct?.video_url}
+                                        />
+                                    </div>
+                                    
+                                    <button type="submit" className="btn-primary" style={{width: '100%'}}>
+                                        {editingProduct ? '更新产品' : '创建产品'}
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    )}
+                </div>
+            );
+        }
+        
+        ReactDOM.render(<AdminPanel />, document.getElementById('root'));
+    </script>
+</body>
+</html>
